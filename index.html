@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PSGCAS - Admin Admission Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Ambient Background Glows -->
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">PSG</div>
+        <div class="logo-text">
+          <h1>PSGCAS</h1>
+          <span>Admissions Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </div>
+        <div class="nav-item" data-tab="applicants">
+          <i data-lucide="users"></i>
+          <span>Applicants</span>
+        </div>
+        <div class="nav-item" data-tab="ranklist">
+          <i data-lucide="award"></i>
+          <span>Rank List</span>
+        </div>
+        <div class="nav-item" data-tab="seats">
+          <i data-lucide="graduation-cap"></i>
+          <span>Courses & Seats</span>
+        </div>
+        <div class="nav-item" data-tab="calculator">
+          <i data-lucide="calculator"></i>
+          <span>Cut-off Calculator</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">AD</div>
+        <div class="user-info">
+          <h4>Dr. R. Kannan</h4>
+          <p>Dean of Admissions</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main class="main-content">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-title">
+          <h2 id="page-title-display">Overview Dashboard</h2>
+          <p id="page-subtitle-display">Real-time statistics & applicant funnels</p>
+        </div>
+        <div class="header-actions">
+          <div class="round-badge">
+            <span></span> Round 1 Counselling Active
+          </div>
+          <button class="btn-icon" id="toggle-theme-btn" title="Refresh Data">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+          <button class="btn-icon" title="Notifications">
+            <i data-lucide="bell"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Pages -->
+      <div class="page-container">
+
+        <!-- 1. OVERVIEW TAB -->
+        <section id="overview" class="tab-content active">
+          <!-- KPI Cards Grid -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Applications</span>
+                <div class="kpi-icon blue"><i data-lucide="file-text"></i></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-value" id="kpi-total-apps">0</div>
+                <div class="kpi-footer">
+                  <span class="kpi-trend up"><i data-lucide="trending-up"></i> +12%</span>
+                  <span>vs last week</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Under Review</span>
+                <div class="kpi-icon gold"><i data-lucide="clock"></i></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-value" id="kpi-review-apps">0</div>
+                <div class="kpi-footer">
+                  <span class="kpi-trend down"><i data-lucide="trending-down"></i> -4%</span>
+                  <span>pending load</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Verified Profiles</span>
+                <div class="kpi-icon green"><i data-lucide="shield-check"></i></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-value" id="kpi-verified-apps">0</div>
+                <div class="kpi-footer">
+                  <span class="kpi-trend up"><i data-lucide="trending-up"></i> +22%</span>
+                  <span>verifications complete</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Admitted Candidates</span>
+                <div class="kpi-icon cyan"><i data-lucide="user-check"></i></div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-value" id="kpi-admitted-apps">0</div>
+                <div class="kpi-footer">
+                  <span class="kpi-trend up"><i data-lucide="trending-up"></i> +8%</span>
+                  <span>counselling seats filled</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="chart-header">
+                <h3>Daily Registration Trend</h3>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Last 12 Days</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="registrationTrendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-header">
+                <h3>Stream Breakdown</h3>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Aided vs SF</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="streamSplitChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Charts -->
+          <div class="charts-row-3">
+            <div class="card chart-card">
+              <div class="chart-header">
+                <h3>Top Applied Courses</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="popularCoursesChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-header">
+                <h3>Community Distribution</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="communitySplitChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Details & Activities -->
+          <div class="dashboard-details-grid">
+            <div class="card">
+              <div class="chart-header">
+                <h3>Recent System Activities</h3>
+              </div>
+              <div class="list-container" id="recent-activities-list">
+                <!-- Javascript will populate -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="chart-header">
+                <h3>Quick Statistics Summaries</h3>
+              </div>
+              <div class="list-container">
+                <div class="list-item">
+                  <div class="list-item-meta">
+                    <div class="list-item-avatar"><i data-lucide="check-circle-2"></i></div>
+                    <div>
+                      <div class="list-item-title">Verification Completion</div>
+                      <div class="list-item-subtitle">Ratio of verified applications</div>
+                    </div>
+                  </div>
+                  <div class="list-item-value">
+                    <div class="list-item-metric" id="stats-verification-ratio">0%</div>
+                    <div class="list-item-desc">of total submissions</div>
+                  </div>
+                </div>
+
+                <div class="list-item">
+                  <div class="list-item-meta">
+                    <div class="list-item-avatar"><i data-lucide="alert-triangle"></i></div>
+                    <div>
+                      <div class="list-item-title">Rejection Frequency</div>
+                      <div class="list-item-subtitle">Disapproved files on credentials</div>
+                    </div>
+                  </div>
+                  <div class="list-item-value">
+                    <div class="list-item-metric" id="stats-rejection-ratio">0%</div>
+                    <div class="list-item-desc">document errors</div>
+                  </div>
+                </div>
+
+                <div class="list-item">
+                  <div class="list-item-meta">
+                    <div class="list-item-avatar"><i data-lucide="coins"></i></div>
+                    <div>
+                      <div class="list-item-title">Application Fees Collected</div>
+                      <div class="list-item-subtitle">Aggregated payment gate status</div>
+                    </div>
+                  </div>
+                  <div class="list-item-value">
+                    <div class="list-item-metric" id="stats-revenue-fees">₹0</div>
+                    <div class="list-item-desc">online transactions</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 2. APPLICANTS TAB -->
+        <section id="applicants" class="tab-content">
+          <div class="card">
+            <!-- Search and filters -->
+            <div class="filter-bar">
+              <div class="search-input-wrapper">
+                <i data-lucide="search"></i>
+                <input type="text" class="search-input" id="applicant-search" placeholder="Search by Applicant Name, ID or Aadhaar...">
+              </div>
+              
+              <select class="select-input" id="filter-course">
+                <option value="ALL">All Courses</option>
+                <!-- Courses loaded by js -->
+              </select>
+
+              <select class="select-input" id="filter-stream">
+                <option value="ALL">All Streams</option>
+                <option value="Aided">Aided</option>
+                <option value="SF">Self-Financing (SF)</option>
+              </select>
+
+              <select class="select-input" id="filter-status">
+                <option value="ALL">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Verified">Verified</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Admitted">Admitted</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+
+              <select class="select-input" id="filter-community">
+                <option value="ALL">All Communities</option>
+                <option value="OC">OC</option>
+                <option value="BC">BC</option>
+                <option value="BCM">BCM</option>
+                <option value="MBC">MBC</option>
+                <option value="SC">SC</option>
+                <option value="SCA">SCA</option>
+                <option value="ST">ST</option>
+              </select>
+
+              <button class="btn btn-secondary" id="reset-applicants-filters">
+                <i data-lucide="rotate-ccw"></i> Reset
+              </button>
+            </div>
+
+            <!-- Table layout -->
+            <div class="table-wrapper">
+              <table class="custom-table" id="applicants-table">
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Candidate Detail</th>
+                    <th>Stream</th>
+                    <th>Selected Course</th>
+                    <th>HSC Marks %</th>
+                    <th>Community</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="applicants-tbody">
+                  <!-- Javascript dynamic content -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Pagination -->
+            <div class="table-footer">
+              <div class="table-stats" id="applicants-pagination-stats">
+                Showing 0 to 0 of 0 entries
+              </div>
+              <div class="pagination" id="applicants-pagination-controls">
+                <!-- Javascript dynamic buttons -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 3. RANK LIST TAB -->
+        <section id="ranklist" class="tab-content">
+          <div class="card">
+            <div class="chart-header">
+              <h3>Dynamic Merit Rank Generator</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Sort and filter applicants by academic merit score and social reservation quotas.</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="rank-list-controls">
+              <div class="form-group">
+                <label for="rank-course">Target Course</label>
+                <select class="select-input" id="rank-course" style="width: 100%;">
+                  <!-- JS populated -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rank-stream">Academic Stream</label>
+                <select class="select-input" id="rank-stream" style="width: 100%;">
+                  <option value="Aided">Government Aided</option>
+                  <option value="SF">Self-Financing (SF)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rank-community">Quota Allocation</label>
+                <select class="select-input" id="rank-community" style="width: 100%;">
+                  <option value="ALL">All Categories (OC/General Rank)</option>
+                  <option value="BC">BC Quota</option>
+                  <option value="BCM">BCM Quota</option>
+                  <option value="MBC">MBC Quota</option>
+                  <option value="SC">SC Quota</option>
+                  <option value="SCA">SCA Quota</option>
+                  <option value="ST">ST Quota</option>
+                </select>
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <button class="btn" id="generate-rank-btn">
+                  <i data-lucide="refresh-cw"></i> Generate Rank
+                </button>
+                <button class="btn btn-success" id="counselling-allotment-btn">
+                  <i data-lucide="check-square"></i> Simulate Seat Allocation
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrapper" style="margin-top: 24px;">
+              <table class="custom-table" id="rank-list-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>App ID</th>
+                    <th>Name</th>
+                    <th>Quota/Community</th>
+                    <th>Cut-off Mark (400)</th>
+                    <th>Calculated Rank</th>
+                    <th>Admission Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rank-list-tbody">
+                  <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                      Select course parameters and click "Generate Rank" to load merit ranks.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 4. COURSES & SEATS TAB -->
+        <section id="seats" class="tab-content">
+          <div class="chart-header">
+            <h3>Course-wise Vacancy & Intake Tracker</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Status monitoring of seat availability and threshold controls per department.</p>
+          </div>
+
+          <div class="course-grid" id="courses-grid-container">
+            <!-- Dynamic course cards injected by JS -->
+          </div>
+        </section>
+
+
+        <!-- 5. CUT-OFF CALCULATOR -->
+        <section id="calculator" class="tab-content">
+          <div class="calculator-container">
+            <!-- Form Card -->
+            <div class="card">
+              <div class="modal-section-title">Eligibility Criteria Check</div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 20px;">Input 12th Board marks (out of 100 per subject) to auto-calculate Science and Commerce stream cut-offs and estimate college eligibility.</p>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="calc-language">Language Paper</label>
+                  <input type="number" class="input-field calc-mark" id="calc-language" min="0" max="100" value="92">
+                </div>
+                <div class="form-group">
+                  <label for="calc-english">English Paper</label>
+                  <input type="number" class="input-field calc-mark" id="calc-english" min="0" max="100" value="88">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="calc-core1">Core 1 (Maths / Accountancy)</label>
+                  <input type="number" class="input-field calc-mark" id="calc-core1" min="0" max="100" value="95">
+                </div>
+                <div class="form-group">
+                  <label for="calc-core2">Core 2 (Physics / Commerce)</label>
+                  <input type="number" class="input-field calc-mark" id="calc-core2" min="0" max="100" value="94">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="calc-core3">Core 3 (Chemistry / Economics)</label>
+                  <input type="number" class="input-field calc-mark" id="calc-core3" min="0" max="100" value="90">
+                </div>
+                <div class="form-group">
+                  <label for="calc-core4">Core 4 (CS / Business Maths)</label>
+                  <input type="number" class="input-field calc-mark" id="calc-core4" min="0" max="100" value="97">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="calc-community">Community Quota Group</label>
+                <select class="select-input" id="calc-community">
+                  <option value="OC">OC (Open Competition)</option>
+                  <option value="BC">BC (Backward Class)</option>
+                  <option value="BCM">BCM (Backward Class Muslim)</option>
+                  <option value="MBC">MBC (Most Backward Class)</option>
+                  <option value="SC">SC (Scheduled Caste)</option>
+                  <option value="SCA">SCA (Scheduled Caste Arunthathiyar)</option>
+                  <option value="ST">ST (Scheduled Tribe)</option>
+                </select>
+              </div>
+
+              <button class="btn" style="width: 100%; margin-top: 10px;" id="calculate-cutoff-btn">
+                <i data-lucide="calculator"></i> Calculate Eligibility
+              </button>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card">
+              <div class="modal-section-title">Calculated Results</div>
+              <div class="eligibility-results" id="calc-results-section" style="display: none;">
+                <div style="display: flex; gap: 20px; justify-content: space-around;">
+                  <div class="eligibility-header" style="flex: 1;">
+                    <h4>Science Stream Cut-off</h4>
+                    <div class="score" id="calc-science-score">0.00 / 400</div>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Physics + Chemistry + Math + CS (or scaled)</p>
+                  </div>
+                  
+                  <div class="eligibility-header" style="flex: 1;">
+                    <h4>Commerce Stream Cut-off</h4>
+                    <div class="score" id="calc-commerce-score">0.00 / 400</div>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Accountancy + Commerce + Econ + Biz Math (scaled)</p>
+                  </div>
+                </div>
+
+                <div class="modal-section-title" style="margin-top: 20px; font-size: 0.85rem;">Estimated Course Allocations</div>
+                <div class="eligibility-list" id="eligibility-courses-list">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <div id="calc-empty-state" style="text-align: center; padding: 60px 40px; color: var(--text-muted);">
+                <i data-lucide="sparkles" style="width: 48px; height: 48px; stroke-width: 1; margin-bottom: 16px; color: var(--accent-gold);"></i>
+                <p>Input marks and click calculate to verify admission possibilities.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- CANDIDATE DETAIL MODAL -->
+  <div class="modal-overlay" id="applicant-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h3 id="modal-candidate-name">Candidate Name</h3>
+          <p id="modal-candidate-id">App ID: PSG0000000</p>
+        </div>
+        <button class="modal-close" id="close-applicant-modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="modal-split-layout">
+          <!-- Left Column: Student Profile Information -->
+          <div class="modal-column">
+            <div>
+              <div class="modal-section-title">Personal Information</div>
+              <div class="details-grid-2col">
+                <div class="detail-item">
+                  <span class="detail-label">Aadhaar Card No.</span>
+                  <span class="detail-value" id="modal-aadhaar">XXXX-XXXX-XXXX</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Social reservation Category</span>
+                  <span class="detail-value" id="modal-category">OC</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Gender</span>
+                  <span class="detail-value" id="modal-gender">Male</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">District & State</span>
+                  <span class="detail-value" id="modal-location">Coimbatore, Tamil Nadu</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Contact Email</span>
+                  <span class="detail-value" id="modal-email">student@example.com</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Contact Phone</span>
+                  <span class="detail-value" id="modal-phone">+91 9876543210</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="modal-section-title">Applied Course details</div>
+              <div class="details-grid-2col">
+                <div class="detail-item">
+                  <span class="detail-label">Selected Stream</span>
+                  <span class="detail-value" id="modal-stream">Self-Financing (SF)</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Course Applied</span>
+                  <span class="detail-value" id="modal-applied-course">B.Sc. Computer Science</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Science Stream Cut-off</span>
+                  <span class="detail-value" id="modal-science-cutoff">0.00 / 400</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Commerce Stream Cut-off</span>
+                  <span class="detail-value" id="modal-commerce-cutoff">0.00 / 400</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Academic Records & Document Verification -->
+          <div class="modal-column">
+            <div>
+              <div class="modal-section-title">HSC Academic Marks (12th Board)</div>
+              <table class="marks-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Max Marks</th>
+                    <th>Marks Obtained</th>
+                  </tr>
+                </thead>
+                <tbody id="modal-marks-tbody">
+                  <!-- Dynamic JS rows -->
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <div class="modal-section-title">Document Credential Verification</div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">Ensure scanned certificates match candidate-declared inputs.</p>
+              
+              <div class="doc-item" id="doc-marksheet">
+                <div class="doc-info">
+                  <i data-lucide="file-spreadsheet"></i>
+                  <div>
+                    <div class="doc-name">12th Marksheet Scan</div>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;" onclick="alert('Viewing mocked 12th marksheet PDF scan (Verified)')">preview_marksheet.pdf</span>
+                  </div>
+                </div>
+                <div class="doc-actions">
+                  <button class="btn-pill btn-pill-verify" data-doc="marksheet" data-status="verified">Verify</button>
+                  <button class="btn-pill btn-pill-reject" data-doc="marksheet" data-status="rejected">Reject</button>
+                </div>
+              </div>
+
+              <div class="doc-item" id="doc-community">
+                <div class="doc-info">
+                  <i data-lucide="file-badge"></i>
+                  <div>
+                    <div class="doc-name">Community Certificate</div>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;" onclick="alert('Viewing mocked Community Certificate (Verified)')">preview_community_cert.pdf</span>
+                  </div>
+                </div>
+                <div class="doc-actions">
+                  <button class="btn-pill btn-pill-verify" data-doc="community" data-status="verified">Verify</button>
+                  <button class="btn-pill btn-pill-reject" data-doc="community" data-status="rejected">Reject</button>
+                </div>
+              </div>
+
+              <div class="doc-item" id="doc-aadhaar">
+                <div class="doc-info">
+                  <i data-lucide="file-digit"></i>
+                  <div>
+                    <div class="doc-name">Aadhaar Card Copy</div>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;" onclick="alert('Viewing mocked Aadhaar Card scan (Verified)')">preview_aadhaar.pdf</span>
+                  </div>
+                </div>
+                <div class="doc-actions">
+                  <button class="btn-pill btn-pill-verify" data-doc="aadhaar" data-status="verified">Verify</button>
+                  <button class="btn-pill btn-pill-reject" data-doc="aadhaar" data-status="rejected">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-actions-footer">
+        <button class="btn btn-secondary" id="modal-btn-cancel">Close</button>
+        <button class="btn btn-danger" id="modal-btn-reject">Reject Application</button>
+        <button class="btn" style="background-color: var(--accent-violet);" id="modal-btn-verify">Mark Profile Verified</button>
+        <button class="btn btn-success" id="modal-btn-admit">Approve & Admit Candidate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading ChartJS, Lucide, and Confetti scripts via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Application JS Code -->
+  <script src="app.js"></script>
+</body>
+</html>
